@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
 </head>
+
 <body>
     <div class="container mt-4 p-5 shadow">
         <table class="table table-hover text-center">
@@ -28,18 +31,18 @@
             <tbody>
                 <?php
                 include 'connection.php';
-                $select="SELECT * FROM tbl_student";
-                $result=mysqli_query($conn,$select);
-                while($row=mysqli_fetch_assoc($result)){
+                $select = "SELECT * FROM tbl_student";
+                $result = mysqli_query($conn, $select);
+                while ($row = mysqli_fetch_assoc($result)) {
                     echo '
                         <tr>
-                            <td>'.$row['id'].'</td>
-                            <td>'.$row['name'].'</td>
-                            <td>'.$row['gender'].'</td>
-                            <td>'.$row['address'].'</td>
-                            <td>'.$row['email'].'</td>
+                            <td>' . $row['id'] . '</td>
+                            <td>' . $row['name'] . '</td>
+                            <td>' . $row['gender'] . '</td>
+                            <td>' . $row['address'] . '</td>
+                            <td>' . $row['email'] . '</td>
                             <td>
-                                <button class="btn btn-outline-danger">Delete</button>
+                                <button class="btn btn-outline-danger btndelete">Delete</button>
                                 <button class="btn btn-outline-warning">Edit</button>
                             </td>
                         </tr>
@@ -91,28 +94,29 @@
         </div>
     </div>
 </body>
+
 </html>
 <script>
-    $(document).ready(function(){
-        $('#btnSave').click(function(){
-            const name=$('#name').val(); 
-            const gender=$('#gender').val();
-            const email=$('#email').val();
-            const address=$('#address').val();
+    $(document).ready(function() {
+        $('#btnSave').click(function() {
+            const name = $('#name').val();
+            const gender = $('#gender').val();
+            const email = $('#email').val();
+            const address = $('#address').val();
 
-            const formdata=new FormData()
-            formdata.append('name',name)
-            formdata.append('gender',gender)
-            formdata.append('email',email)
-            formdata.append('address',address)
+            const formdata = new FormData()
+            formdata.append('name', name)
+            formdata.append('gender', gender)
+            formdata.append('email', email)
+            formdata.append('address', address)
 
             $.ajax({
-                url:'insert.php',
-                method:'POST',
-                data:formdata,
-                contentType:false,
-                processData:false,
-                success:function(response){
+                url: 'insert.php',
+                method: 'POST',
+                data: formdata,
+                contentType: false,
+                processData: false,
+                success: function(response) {
                     // alert(response)
                     $('tbody').append(`
                         <tr>
@@ -132,4 +136,20 @@
             })
         })
     })
+    $(document).on('click', '.btndelete', function() {
+        let row = $(this).closest('tr')
+        let id = row.find('td:first').text()
+        $.ajax({
+            url: './delete.php',
+            type: 'post',
+            data: {
+                id: id
+            },
+            success: function(res) {
+                 row.remove()
+               
+            }
+        })
+    })
 </script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
