@@ -43,7 +43,7 @@
                             <td>' . $row['email'] . '</td>
                             <td>
                                 <button class="btn btn-outline-danger btndelete">Delete</button>
-                                <button class="btn btn-outline-warning">Edit</button>
+                                <button class="btn btn-outline-warning btnedit">Edit</button>
                             </td>
                         </tr>
                     ';
@@ -64,6 +64,9 @@
                 </div>
                 <form action="" method="post" id="form">
                     <div class="modal-body">
+                        <div class="mb-3">
+                            <input type="hidden" id="id">
+                        </div>
                         <div class="mb-3">
                             <label for="" class="form-label">Name</label>
                             <input type="text" name="name" id="name" placeholder="Enter ur name" class="form-control">
@@ -97,6 +100,34 @@
 
 </html>
 <script>
+    $(document).on("click", ".btnedit", function() {
+        let row = $(this).closest('tr');
+
+        let id = row.find('td:eq(0)').text();
+        let name = row.find('td:eq(1)').text();
+        let gender = row.find('td:eq(2)').text();
+        let address = row.find('td:eq(3)').text();
+        let email = row.find('td:eq(4)').text();
+
+        // Fill modal
+        $("#id").val(id);
+        $("#name").val(name);
+        $("#gender").val(gender);
+        $("#address").val(address);
+        $("#email").val(email);
+
+        // Update modal title
+        $("#exampleModalLabel").text("Edit Student");
+
+        // Change button
+        $("#btnSave").text("Update")
+            .removeClass("btn-success")
+            .addClass("btn-warning");
+
+        // Show modal
+        $("#exampleModal").modal("show");
+    });
+
     $(document).ready(function() {
         $('#btnSave').click(function() {
             const name = $('#name').val();
@@ -104,12 +135,15 @@
             const email = $('#email').val();
             const address = $('#address').val();
 
+            let id = $('#id').val();
             const formdata = new FormData()
+            formdata.append('id', id);
             formdata.append('name', name)
             formdata.append('gender', gender)
             formdata.append('email', email)
             formdata.append('address', address)
 
+            let url = id ? "update.php" : "insert.php" //if id empty -> insert ,
             $.ajax({
                 url: 'insert.php',
                 method: 'POST',
@@ -117,8 +151,16 @@
                 contentType: false,
                 processData: false,
                 success: function(response) {
-                    // alert(response)
-                    $('tbody').append(`
+                    if (id) {
+                        // ===== UPDATE EXISTING ROW =====
+                        let row = $("td:contains('" + id + "')").closest('tr');
+                        row.find('td:eq(1)').text(name);
+                        row.find('td:eq(2)').text(gender);
+                        row.find('td:eq(3)').text(address);
+                        row.find('td:eq(4)').text(email);
+                    } else {
+                        // ===== INSERT NEW ROW =====
+                        $('tbody').append(`
                         <tr>
                             <td>${response}</td>
                             <td>${name}</td>
@@ -126,28 +168,33 @@
                             <td>${address}</td>
                             <td>${email}</td>
                             <td>
-                                <button class="btn btn-outline-danger">Delete</button>
-                                <button class="btn btn-outline-warning">Edit</button>
+                                <button class="btn btn-outline-danger btndelete">Delete</button>
+                                <button class="btn btn-outline-warning btnedit">Edit</button>
                             </td>
                         </tr>
                     `)
-                    $('#form')[0].reset()
+                    }
+
+                    $('#form')[0].reset();
                 }
+
             })
         })
     })
+
+
     $(document).on('click', '.btndelete', function() {
         let row = $(this).closest('tr')
         let id = row.find('td:first').text()
         $.ajax({
-            url: './delete.php',
+            url: 'delete.php',
             type: 'post',
             data: {
                 id: id
             },
             success: function(res) {
-                 row.remove()
-               
+                row.remove()
+
             }
         })
     })
